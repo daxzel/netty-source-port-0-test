@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  netty-test:
+    build: .
+    container_name: netty-source-port-test
+    privileged: true  # Required for raw socket operations
+    networks:
+      - test-network
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+    environment:
+      - JAVA_OPTS=-Djava.net.preferIPv4Stack=true
+    volumes:
+      - ./logs:/app/logs
+    command: /bin/bash -c "sleep infinity"  # Keep container running for manual testing
+
+  # Helper container for generating test traffic
+  test-client:
+    build: .
+    container_name: netty-test-client
+    privileged: true
+    networks:
+      - test-network
+    depends_on:
+      - netty-test
+    command: /bin/bash -c "sleep infinity"
+
+networks:
+  test-network:
+    driver: bridge
